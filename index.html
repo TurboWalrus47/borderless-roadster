@@ -27,7 +27,6 @@ button{font:600 14px system-ui,sans-serif;background:var(--panel);color:var(--in
 #board{left:50%;bottom:130px;transform:translateX(-50%);max-height:45vh;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(440px,92vw);z-index:4}#board[hidden]{display:none}#board div{width:100%;text-align:center}#board button{padding:8px 10px}
 #lightHint{left:50%;top:70px;transform:translateX(-50%);z-index:3;white-space:nowrap}#lightHint[hidden]{display:none}
 #shop,#herc{left:50%;bottom:130px;transform:translateX(-50%);z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(440px,92vw)}#shop[hidden],#herc[hidden]{display:none}#shop>div,#herc>div{width:100%;text-align:center}
-#testStars{right:8px;top:45%;z-index:6;display:flex;flex-direction:column;gap:4px;align-items:center}#testStars button{min-width:34px;min-height:28px}
 #tos{position:fixed;inset:0;z-index:20;background:#08101ecc;display:flex;align-items:center;justify-content:center}#tos[hidden]{display:none}#tos .box{background:var(--panel);color:var(--ink);border-radius:10px;padding:12px 16px;width:min(480px,90vw);max-height:86vh;display:flex;flex-direction:column;gap:8px}#tos h2,#tos h3{margin:4px 0}#tos h3{font-size:14px}#tosText{overflow:auto;font-weight:400;line-height:1.5;min-height:0;user-select:text}#tosOk{padding:12px;background:#7a22e8;color:#fff}
 #help,#toast{z-index:6}#help{z-index:7}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.grid button{margin:0!important}
@@ -64,7 +63,7 @@ button:hover{background:#ffffff2b}button:active{transform:scale(.96)}
 #pad button,#pad2 button{background:var(--panel);border-radius:14px}
 #gear{left:8px;bottom:84px;z-index:3;white-space:pre;font-size:13px}#gear[hidden],#deal[hidden]{display:none}@media (pointer:coarse){#gear{bottom:170px}}
 #deal{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(440px,92vw)}#deal>div{position:static;width:100%;text-align:center}#deal button{padding:10px 16px;background:var(--panel)}
-#testStars{top:52%}
+
 </style>
 </head>
 <body>
@@ -1832,7 +1831,7 @@ function heliSees(){return helis.some(h=>{if(!h.cop||!h.out)return false;const p
 // fines are paid in coins; you can never go below zero
 const FINES={'Ran a red light':80,Speeding:100,'Driving on the wrong side':100,'Driving on the pavement':80,'Illegal flying over a city':150,'Damaged property':150,'Rammed a vehicle':150,'Flung a car':200,
   'Rammed a police car':400,'Rammed an emergency vehicle':500,'Hit a pedestrian':500,'Left the scene of an accident':600,'Trespassing on the airfield':300},fined={};
-function fine(why,amount){if(!cfg.police||testStars||(fined[why]||0)>performance.now())return 0;fined[why]=performance.now()+30000;
+function fine(why,amount){if(!cfg.police||(fined[why]||0)>performance.now())return 0;fined[why]=performance.now()+30000;
   const paid=Math.min(cfg.coins,amount);cfg.coins-=paid;save();showCoins();pop.textContent='−'+paid+' 🪙 Fine: '+why;pop.className='on bad';popT=3.5;return paid}
 // every car you send flying counts on its own, however quickly the hits follow each other
 function rammed(a){if(a.cash)cashHit(a);const now=performance.now();if(!cfg.police||now<(a.ramT||0))return;a.ramT=now+8000;
@@ -2829,13 +2828,13 @@ const LOOKS={spoiler:['Spoiler',g=>{for(const x of[-.7,.7])mesh(boxG,'#101216',x
   lamps:['Rally lamps',g=>{for(const x of[-.6,-.2,.2,.6])mesh(boxG,'#fff6cc',x,1.02,2.42,.26,.24,.14,g)}]};
 // ===== coins and the cosmetics shop (pretend money only) =====
 cfg.coins=cfg.coins===undefined?500:cfg.coins;cfg.owned=cfg.owned||{};cfg.equip=cfg.equip||{};
-let testStars=false,fiveSeen=false;
+let fiveSeen=false;
 const coinPill=document.body.appendChild(document.createElement('div'));coinPill.className='p';coinPill.id='coins';
 const pop=document.body.appendChild(document.createElement('div'));pop.id='pop';let popT=0;
 function showCoins(){coinPill.textContent='🪙 '+cfg.coins;const m=$('menuCoins');if(m)m.textContent='🪙 '+cfg.coins+' coins'}
 function earn(n,why){cfg.coins+=n;save();showCoins();pop.textContent='+'+n+' 🪙 '+why;pop.className='on';popT=3}
 function unlock(id){if(cfg.owned[id])return;cfg.owned[id]=1;save();const it=ITEMS.find(q=>q.id===id);say('Exclusive unlocked: '+it.name);msgT=5}
-function lostPay(){if(!testStars&&stars){earn(100*stars,'Lost the police');if(fiveSeen)unlock('paint_jet')}fiveSeen=false}
+function lostPay(){if(stars){earn(100*stars,'Lost the police');if(fiveSeen)unlock('paint_jet')}fiveSeen=false}
 // [id, slot, name, price, colour, style]
 const shopItem=(id,slot,name,price,col,style,extra)=>Object.assign({id,slot,name,price,col,style},extra);
 const ITEMS=[
@@ -2906,7 +2905,7 @@ function drawStore(){store.innerHTML='';const box=document.createElement('div');
 function cosmeticStep(dt){const t=performance.now()/1000,f=worn('finish'),n=worn('neon'),fl=worn('flame');
   if(f&&f.style==='shift'){const m=curPaint||myPaint;m.color.setHSL((t*.05+Math.hypot(vel.x,vel.z)*.004)%1,.8,.3)}
   if(n&&n.style==='rainbow')neonM.color.setHSL(t*.25%1,1,.5);if(fl&&fl.style==='rainbow')for(const q of flames)q.material.color.setHSL(t*.8%1,1,.55);
-  if(stars>=5&&!testStars)fiveSeen=true;if(!stars)testStars=false;
+  if(stars>=5)fiveSeen=true;
   if(popT>0&&(popT-=dt)<=0)pop.className=pop.className.replace('on','').trim()}
 dressCar();showCoins();
 const shopBox=document.body.appendChild(document.createElement('div'));shopBox.className='p';shopBox.id='shop';shopBox.hidden=true;let inShop=null;
@@ -3121,13 +3120,6 @@ const airliner=jet('747-8');airliner.visible=false;
 const boardBox=document.body.appendChild(document.createElement('div'));boardBox.className='p';boardBox.id='board';boardBox.hidden=true;
 let gateAt=null,gateWanted=false,trip=null;
 const button=(text,fn,into)=>{const b=document.createElement('button');b.textContent=text;b.onclick=()=>{b.blur();fn()};into.appendChild(b);return b};
-// TEMP-TEST: wanted level picker (keys 0-5). Remove when testing is done.
-function setStars(n){if(!run||jail)return;testStars=!!n;if(n&&!cfg.police){say('Police are switched off in Settings');return}
-  stars=n;strikes=0;hold=0;calm=0;chase=0;seen=false;known.copy(pos);if(n){probe=9;sent=false}say(n?'Test: wanted '+'★'.repeat(n):'Test: stars removed');msgT=2}
-{const box=document.body.appendChild(document.createElement('div'));box.className='p';box.id='testStars';const t=box.appendChild(document.createElement('span'));t.textContent='Test ★ ';
-  for(let n=0;n<=5;n++)button(String(n),()=>setStars(n),box)}
-addEventListener('keydown',e=>{const m=/^(Digit|Numpad)([0-5])$/.exec(e.code);if(m&&!e.repeat)setStars(+m[2])});
-// END TEMP-TEST
 function gateMenu(){if(trip)return;const d=run&&!flight&&pos.y<3&&Math.hypot(vel.x,vel.z)<6&&DESTS.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<15);
   const wanted=stars>0;if(d===gateAt&&wanted===gateWanted||!d&&!gateAt)return;gateAt=d||null;gateWanted=wanted;boardBox.hidden=!d;boardBox.innerHTML='';if(!d)return;
   const t=document.createElement('div');t.textContent=stars?'Airlines refuse you while you are wanted, but the C-130 is yours':PORTS[d.name].name+'. Board a flight to:';boardBox.appendChild(t);
