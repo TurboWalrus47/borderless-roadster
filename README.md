@@ -13,3 +13,6 @@ Borderless Roadster is a free 3D open-world driving game that runs in your brows
 New here? The hands-on tutorial teaches you the controls.
 
 Controls: W A S D to drive, Space for thrusters, Shift for rockets, H to fly, M for the map.
+
+Made with help from AI: the ideas are mine, and Claude wrote the code. It's not very realistic, but it has plenty of fun features
+
